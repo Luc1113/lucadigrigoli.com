@@ -74,6 +74,8 @@
             <label>background <input type="color" id="bgColor" value="#ffffff"></label>
             <label><input type="checkbox" id="outlineOn"> outline <input type="color" id="outlineColor" value="#ff0000"></label>
         </div>
+        <label for="edgePadding">edge padding (QR modules)</label>
+        <input type="number" id="edgePadding" min="0" max="16" step="1" value="4" required>
         <button type="submit">generate</button>
     </form>
     <div id="result"></div>
@@ -87,6 +89,7 @@
         var result = document.getElementById('result');
         var fgInput = document.getElementById('fgColor');
         var bgInput = document.getElementById('bgColor');
+        var paddingInput = document.getElementById('edgePadding');
         var outlineOn = document.getElementById('outlineOn');
         var outlineInput = document.getElementById('outlineColor');
 
@@ -132,12 +135,13 @@
             e.preventDefault();
             var value = input.value.trim();
             if (!value) return;
+            var quiet = paddingInput.valueAsNumber;
             getLogo().catch(function () { return null; }).then(function (logo) {
                 // error correction H survives ~30% damage, so a small centre logo is safe
                 var qr = qrcode(0, 'H');
                 qr.addData(value);
                 qr.make();
-                var n = qr.getModuleCount(), quiet = 4, cell = Math.ceil(900 / (n + quiet * 2));
+                var n = qr.getModuleCount(), cell = Math.ceil(900 / (n + quiet * 2));
                 var size = (n + quiet * 2) * cell;
                 var canvas = document.createElement('canvas');
                 canvas.width = canvas.height = size;
@@ -158,7 +162,7 @@
                         if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
 
                 if (logo) {
-                    var box = Math.round(size * 0.22), pad = Math.round(box * 0.12);
+                    var box = Math.round((n + 8) * cell * 0.22), pad = Math.round(box * 0.12);
                     var x = (size - box) / 2, y = x;
                     ctx.fillStyle = bgInput.value;
                     ctx.beginPath();
