@@ -17,6 +17,12 @@
         "value": "fraunces",
         "createdAt": "2026-12-11T17:51:21.756Z",
         "reason": "Matches the site's existing heading typeface (src/pages/index.astro); the request was to keep the lucadigrigoli.com style"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-11T18:06:05.650Z",
+        "reason": "Wax's own UI (trywax.app computed font-family) and the homepage Wax card use Geist; the request was to copy the Wax UI"
       }
     ]
   }
