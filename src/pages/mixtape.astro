@@ -1,0 +1,332 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mixtape — Luca DiGrigoli</title>
+  <meta name="description" content="Arrange a Spotify playlist onto the two sides of a cassette.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Courier+Prime:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <style is:global>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --cream:#f5f3e8; --paper:#fffdf8; --ink:#2b241d; --ink-soft:#6b6153;
+      --rule:#e6dcc9; --rust:#8B4513; --over:#b3261e;
+    }
+    body { font-family:'Source Serif 4',Georgia,serif; background:var(--cream); color:var(--ink); line-height:1.5; }
+    .wrap { max-width:960px; margin:0 auto; padding:28px 18px 80px; }
+    .top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px; }
+    .top a { font-family:'Courier Prime',monospace; font-size:.85rem; color:var(--ink-soft); text-decoration:none; }
+    .top a:hover { color:var(--rust); }
+    h1 { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:1.9rem; }
+    .lede { color:var(--ink-soft); font-size:.95rem; margin:4px 0 22px; }
+    .mono { font-family:'Courier Prime',monospace; }
+    .panel { background:var(--paper); border:1px solid var(--rule); border-radius:6px; padding:14px 16px; margin-bottom:16px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    label { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    input, select, button { font:inherit; font-size:.9rem; }
+    input, select { padding:6px 8px; border:1px solid var(--rule); border-radius:4px; background:#fff; color:var(--ink); }
+    input[type=number] { width:4.5rem; }
+    input.grow, select.grow { flex:1; min-width:180px; }
+    button { font-family:'Courier Prime',monospace; padding:6px 12px; border:1px solid var(--ink); border-radius:4px; background:var(--paper); color:var(--ink); cursor:pointer; }
+    button:hover { background:var(--ink); color:var(--paper); }
+    button.primary { background:var(--rust); border-color:var(--rust); color:#fff; }
+    button.primary:hover { background:var(--ink); border-color:var(--ink); }
+    button.on { background:var(--ink); color:var(--paper); }
+    button:disabled { opacity:.45; cursor:default; }
+    .sides { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:700px) { .sides { grid-template-columns:1fr; } }
+    .list h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:1.15rem; }
+    .meter { margin:6px 0 10px; }
+    .meter .nums { display:flex; justify-content:space-between; font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    .meter .nums .over { color:var(--over); font-weight:700; }
+    .bar { height:8px; background:var(--rule); border-radius:4px; overflow:hidden; margin-top:3px; }
+    .bar > i { display:block; height:100%; background:var(--rust); }
+    .bar.over > i { background:var(--over); }
+    ul.tracks { list-style:none; min-height:44px; border:1px dashed var(--rule); border-radius:4px; padding:4px; }
+    ul.tracks.drop { border-color:var(--rust); background:#fbf6ea; }
+    li.track { display:flex; gap:8px; align-items:center; padding:5px 6px; border-bottom:1px solid var(--rule); background:var(--paper); cursor:grab; }
+    li.track:last-child { border-bottom:none; }
+    li.track.dragging { opacity:.4; }
+    li.track .t { flex:1; min-width:0; }
+    li.track .t b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.92rem; }
+    li.track .t span { display:block; color:var(--ink-soft); font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    li.track .d { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    li.track .acts { display:flex; gap:2px; }
+    li.track .acts button { padding:1px 6px; font-size:.75rem; border-color:var(--rule); }
+    .empty { color:var(--ink-soft); font-size:.85rem; padding:8px; }
+    .note { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); margin-top:8px; }
+    .note.err { color:var(--over); }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Mixtape</h1>
+    <a href="/">lucadigrigoli.com</a>
+  </div>
+  <p class="lede">Pick a playlist, split it across both sides of a cassette, and see how much tape is left.</p>
+
+  <div id="loggedOut" class="panel hidden">
+    <button class="primary" id="loginBtn">Log in with Spotify</button>
+    <p class="note" id="loginMsg"></p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="panel">
+      <div class="row">
+        <select id="plSelect" class="grow"><option value="">loading playlists…</option></select>
+        <input id="plPaste" class="grow" placeholder="or paste a playlist link">
+        <button class="primary" id="loadBtn">Load</button>
+      </div>
+      <p class="note" id="loadMsg"></p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <label>tape</label>
+        <button data-tape="60">60</button>
+        <button data-tape="90">90</button>
+        <button data-tape="custom" id="customBtn">custom</button>
+        <input id="customMin" type="number" min="1" max="240" placeholder="min" class="hidden">
+        <label style="margin-left:12px">gap between tracks</label>
+        <input id="gapSec" type="number" min="0" max="60" value="2"><label>sec</label>
+        <span style="flex:1"></span>
+        <span class="mono" id="totalLine"></span>
+      </div>
+    </div>
+
+    <div class="list panel" id="poolBox">
+      <h2>Pool <span class="mono" style="font-size:.8rem;color:var(--ink-soft)" id="poolCount"></span></h2>
+      <ul class="tracks" data-list="pool" id="pool"></ul>
+    </div>
+
+    <div class="sides">
+      <div class="list panel">
+        <h2>Side A</h2>
+        <div class="meter" id="meterA"></div>
+        <ul class="tracks" data-list="a" id="listA"></ul>
+      </div>
+      <div class="list panel">
+        <h2>Side B</h2>
+        <div class="meter" id="meterB"></div>
+        <ul class="tracks" data-list="b" id="listB"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <label>title</label>
+        <input id="title" class="grow" placeholder="Mixtape name">
+        <button class="primary" id="saveBtn">Save to Spotify</button>
+        <button id="clearBtn">Clear</button>
+        <button id="logoutBtn">Log out</button>
+      </div>
+      <p class="note" id="saveMsg"></p>
+    </div>
+  </div>
+</div>
+
+<script is:inline type="module">
+  import { handleRedirect, login, getToken, logout } from '/js/spotify-auth.js';
+  import { MIXTAPE_SCOPES, listMyPlaylists, loadPlaylist, parsePlaylistRef, createPlaylists } from '/js/spotify-api.js';
+  import { sideStatus, parseTapeMinutes, formatDuration, moveItem } from '/js/mixtape-math.js';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const KEY = 'mixtape_state';
+
+  let state = { title: '', tapeMinutes: 60, gapSec: 2, lists: { pool: [], a: [], b: [] } };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.lists) state = { ...state, ...saved };
+  } catch {}
+
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  const find = (rowId) => {
+    for (const l of ['pool', 'a', 'b']) {
+      const i = state.lists[l].findIndex((t) => t.rowId === rowId);
+      if (i >= 0) return { list: l, index: i };
+    }
+    return null;
+  };
+  const move = (from, to) => { state.lists = moveItem(state.lists, from, to); save(); render(); };
+
+  function trackHtml(t) {
+    return `<li class="track" draggable="true" data-row="${esc(t.rowId)}">
+      <div class="t"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div>
+      <div class="d">${formatDuration(t.durationMs)}</div>
+      <div class="acts">
+        <button data-act="up" title="up">↑</button><button data-act="down" title="down">↓</button>
+        <button data-act="pool" title="to pool">P</button><button data-act="a" title="to side A">A</button><button data-act="b" title="to side B">B</button>
+      </div></li>`;
+  }
+
+  function meterHtml(tracks) {
+    const s = sideStatus(tracks, state.tapeMinutes, state.gapSec);
+    const right = s.overMs > 0 ? `<span class="over">over by ${formatDuration(s.overMs)}</span>` : `${formatDuration(s.leftMs)} left`;
+    return `<div class="nums"><span>${formatDuration(s.usedMs)} / ${formatDuration(s.capacityMs)}</span><span>${right}</span></div>
+      <div class="bar ${s.overMs > 0 ? 'over' : ''}"><i style="width:${Math.min(100, s.pct * 100)}%"></i></div>`;
+  }
+
+  function render() {
+    const { pool, a, b } = state.lists;
+    $('pool').innerHTML = pool.length ? pool.map(trackHtml).join('') : '<li class="empty">Nothing here. Load a playlist.</li>';
+    $('listA').innerHTML = a.length ? a.map(trackHtml).join('') : '<li class="empty">Drag songs here.</li>';
+    $('listB').innerHTML = b.length ? b.map(trackHtml).join('') : '<li class="empty">Drag songs here.</li>';
+    $('poolCount').textContent = pool.length ? `· ${pool.length} songs` : '';
+    $('meterA').innerHTML = meterHtml(a);
+    $('meterB').innerHTML = meterHtml(b);
+    const used = sideStatus(a, state.tapeMinutes, state.gapSec).usedMs + sideStatus(b, state.tapeMinutes, state.gapSec).usedMs;
+    $('totalLine').textContent = `total ${formatDuration(used)} of ${state.tapeMinutes}:00`;
+    document.querySelectorAll('[data-tape]').forEach((btn) => {
+      const v = btn.dataset.tape;
+      btn.classList.toggle('on', v === 'custom' ? ![60, 90].includes(state.tapeMinutes) : Number(v) === state.tapeMinutes);
+    });
+    $('gapSec').value = state.gapSec;
+    $('customMin').classList.toggle('hidden', [60, 90].includes(state.tapeMinutes) && !customOpen);
+    if ($('title') !== document.activeElement) $('title').value = state.title;
+  }
+
+  let customOpen = false;
+
+  // ---- list interactions (delegated) ----
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('li.track [data-act]');
+    if (!btn) return;
+    const from = find(btn.closest('li.track').dataset.row);
+    if (!from) return;
+    const act = btn.dataset.act;
+    if (act === 'up') move(from, { list: from.list, index: Math.max(0, from.index - 1) });
+    else if (act === 'down') move(from, { list: from.list, index: from.index + 1 });
+    else move(from, { list: act, index: state.lists[act].length - (act === from.list ? 1 : 0) });
+  });
+
+  let dragRow = null;
+  document.addEventListener('dragstart', (e) => {
+    const li = e.target.closest?.('li.track');
+    if (!li) return;
+    dragRow = li.dataset.row;
+    li.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragRow);
+  });
+  document.addEventListener('dragend', () => {
+    dragRow = null;
+    document.querySelectorAll('.dragging,.drop').forEach((n) => n.classList.remove('dragging', 'drop'));
+  });
+  document.addEventListener('dragover', (e) => {
+    const ul = e.target.closest?.('ul.tracks');
+    if (!ul || !dragRow) return;
+    e.preventDefault();
+    document.querySelectorAll('.drop').forEach((n) => n !== ul && n.classList.remove('drop'));
+    ul.classList.add('drop');
+  });
+  document.addEventListener('drop', (e) => {
+    const ul = e.target.closest?.('ul.tracks');
+    if (!ul || !dragRow) return;
+    e.preventDefault();
+    document.querySelectorAll('.dragging,.drop').forEach((n) => n.classList.remove('dragging', 'drop'));
+    const from = find(dragRow);
+    dragRow = null;
+    if (!from) return;
+    const toList = ul.dataset.list;
+    const overLi = e.target.closest('li.track');
+    let index = state.lists[toList].length;
+    if (overLi) {
+      index = state.lists[toList].findIndex((t) => t.rowId === overLi.dataset.row);
+      const r = overLi.getBoundingClientRect();
+      if (e.clientY > r.top + r.height / 2) index += 1;
+      if (from.list === toList && from.index < index) index -= 1;
+    } else if (from.list === toList) index -= 1;
+    move(from, { list: toList, index });
+  });
+
+  // ---- controls ----
+  document.querySelectorAll('[data-tape]').forEach((btn) => btn.addEventListener('click', () => {
+    if (btn.dataset.tape === 'custom') { customOpen = true; $('customMin').classList.remove('hidden'); $('customMin').focus(); return; }
+    customOpen = false;
+    state.tapeMinutes = Number(btn.dataset.tape); save(); render();
+  }));
+  $('customMin').addEventListener('input', (e) => {
+    state.tapeMinutes = parseTapeMinutes(e.target.value, state.tapeMinutes); save(); render();
+  });
+  $('gapSec').addEventListener('input', (e) => {
+    const n = Number(e.target.value);
+    if (Number.isFinite(n) && n >= 0 && n <= 60) { state.gapSec = n; save(); render(); }
+  });
+  $('title').addEventListener('input', (e) => { state.title = e.target.value; save(); });
+  $('clearBtn').addEventListener('click', () => {
+    state.lists = { pool: [], a: [], b: [] }; state.title = ''; save(); render();
+    $('saveMsg').textContent = ''; $('loadMsg').textContent = '';
+  });
+  $('logoutBtn').addEventListener('click', () => { logout(); location.reload(); });
+
+  // ---- Spotify ----
+  function showLogin(msg) {
+    $('app').classList.add('hidden');
+    $('loggedOut').classList.remove('hidden');
+    $('loginMsg').textContent = msg || '';
+    $('loginMsg').className = 'note' + (msg ? ' err' : '');
+  }
+
+  function handleErr(e, el) {
+    if (e.message === 'LOGIN_REQUIRED') { showLogin('Session expired — log in again. Your tape is saved.'); return; }
+    el.textContent = e.message; el.className = 'note err';
+  }
+
+  $('loginBtn').addEventListener('click', async () => {
+    try { await login(MIXTAPE_SCOPES); } catch (e) { showLogin(e.message); }
+  });
+
+  $('loadBtn').addEventListener('click', async () => {
+    const msg = $('loadMsg');
+    const pasted = $('plPaste').value.trim();
+    const id = pasted ? parsePlaylistRef(pasted) : $('plSelect').value;
+    if (!id) { msg.textContent = pasted ? "That doesn't look like a playlist link." : 'Pick a playlist first.'; msg.className = 'note err'; return; }
+    msg.className = 'note'; msg.textContent = 'loading…';
+    try {
+      const pl = await loadPlaylist(id);
+      state.lists = { pool: pl.tracks, a: [], b: [] };
+      state.title = pl.name;
+      save(); render();
+      msg.textContent = `${pl.tracks.length} songs loaded` + (pl.skipped ? ` · ${pl.skipped} skipped (podcasts, local files or unavailable)` : '');
+    } catch (e) { handleErr(e, msg); }
+  });
+
+  $('saveBtn').addEventListener('click', async () => {
+    const msg = $('saveMsg');
+    const { a, b } = state.lists;
+    if (!a.length && !b.length) { msg.textContent = 'Put some songs on a side first.'; msg.className = 'note err'; return; }
+    const title = state.title.trim() || 'Mixtape';
+    $('saveBtn').disabled = true; msg.className = 'note'; msg.textContent = 'saving…';
+    try {
+      const r = await createPlaylists(title, { a, b });
+      const parts = [];
+      parts.push(r.aUrl ? `<a href="${esc(r.aUrl)}" target="_blank" rel="noopener">Side A</a>` : 'Side A is empty, skipped');
+      parts.push(r.bUrl ? `<a href="${esc(r.bUrl)}" target="_blank" rel="noopener">Side B</a>` : 'Side B is empty, skipped');
+      msg.innerHTML = 'Saved: ' + parts.join(' · ');
+    } catch (e) { handleErr(e, msg); }
+    $('saveBtn').disabled = false;
+  });
+
+  // ---- boot ----
+  (async () => {
+    try { await handleRedirect(); } catch (e) { showLogin(e.message); return; }
+    if (!(await getToken(MIXTAPE_SCOPES))) { showLogin(); return; }
+    $('app').classList.remove('hidden');
+    render();
+    try {
+      const lists = await listMyPlaylists();
+      $('plSelect').innerHTML = '<option value="">choose a playlist…</option>' +
+        lists.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${p.tracks})</option>`).join('');
+    } catch (e) { $('plSelect').innerHTML = '<option value="">couldn\'t load playlists</option>'; handleErr(e, $('loadMsg')); }
+  })();
+</script>
+</body>
+</html>
