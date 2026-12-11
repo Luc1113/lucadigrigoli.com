@@ -6,101 +6,137 @@
   <meta charset="UTF-8">
   <link rel="icon" type="image/png" href="/favicon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c0c0d">
   <title>Mixtape — Luca DiGrigoli</title>
   <meta name="description" content="Arrange a Spotify playlist onto the two sides of a cassette.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Courier+Prime:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <style is:global>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --cream:#f5f3e8; --paper:#fffdf8; --ink:#2b241d; --ink-soft:#6b6153;
-      --rule:#e6dcc9; --rust:#8B4513; --over:#b3261e;
+      --bg:#0c0c0d; --raise:#161618; --line:#26262a; --text:#f4f4f5; --mute:#a1a1aa; --faint:#71717a;
+      --accent:#e0482d; --accent-hi:#f05a3f;
     }
-    body { font-family:'Source Serif 4',Georgia,serif; background:var(--cream); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:960px; margin:0 auto; padding:28px 18px 80px; }
-    .top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:22px; }
-    .top a { font-family:'Courier Prime',monospace; font-size:.85rem; color:var(--ink-soft); text-decoration:none; }
-    .top a:hover { color:var(--rust); }
-    h1 { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:1.9rem; }
-    .lede { color:var(--ink-soft); font-size:.95rem; margin:4px 0 22px; }
-    .mono { font-family:'Courier Prime',monospace; }
-    .panel { background:var(--paper); border:1px solid var(--rule); border-radius:6px; padding:14px 16px; margin-bottom:16px; }
-    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-    label { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
-    input, select, button { font:inherit; font-size:.9rem; }
-    input, select { padding:6px 8px; border:1px solid var(--rule); border-radius:4px; background:#fff; color:var(--ink); }
-    input[type=number] { width:4.5rem; }
-    input.grow, select.grow { flex:1; min-width:180px; }
-    button { font-family:'Courier Prime',monospace; padding:6px 12px; border:1px solid var(--ink); border-radius:4px; background:var(--paper); color:var(--ink); cursor:pointer; }
-    button:hover { background:var(--ink); color:var(--paper); }
-    button.primary { background:var(--rust); border-color:var(--rust); color:#fff; }
-    button.primary:hover { background:var(--ink); border-color:var(--ink); }
-    button.on { background:var(--ink); color:var(--paper); }
-    button:disabled { opacity:.45; cursor:default; }
-
-    .tabs { display:flex; gap:22px; border-bottom:1px solid var(--rule); margin:-4px 0 12px; }
-    .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:4px 0 8px; font-size:.9rem; color:var(--ink-soft); }
-    .tabs button:hover { background:none; color:var(--rust); }
-    .tabs button.on { background:none; color:var(--ink); border-bottom-color:var(--rust); }
-
-    .results { list-style:none; margin-top:10px; }
-    .results li { display:flex; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--rule); }
-    .results li:last-child { border-bottom:none; }
-
-    .art { width:44px; height:44px; flex:none; border-radius:3px; background:var(--rule) center/cover; box-shadow:0 1px 2px rgba(43,36,29,.25); display:grid; place-items:center; color:var(--ink-soft); font-size:1.1rem; }
-    .t { flex:1; min-width:0; }
-    .t b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.92rem; }
-    .t span { display:block; color:var(--ink-soft); font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .d { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
-
-    .pool h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:1.15rem; margin-bottom:8px; }
-
-    .sides { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:16px; }
-    @media (max-width:700px) { .sides { grid-template-columns:1fr; } }
-    .side { background:var(--paper); border:1px solid var(--rule); border-radius:10px; overflow:hidden; box-shadow:0 2px 0 var(--rule), 0 8px 18px -12px rgba(43,36,29,.35); }
-    /* the paper label of a cassette */
-    .label { padding:12px 16px 10px; background:
-        linear-gradient(var(--tint) 0 7px, transparent 7px),
-        repeating-linear-gradient(transparent 0 25px, var(--rule) 25px 26px), #fbf7ea; border-bottom:1px solid var(--rule); }
-    .side.a { --tint:var(--rust); } .side.b { --tint:var(--olive); }
-    .label .head { display:flex; align-items:baseline; gap:10px; margin-top:6px; }
-    .label .letter { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:2rem; line-height:1; color:var(--tint); }
-    .label .what { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
-    .label .nums { margin-left:auto; text-align:right; font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
-    .label .nums .over { color:var(--over); font-weight:700; }
-    /* tape counter: ticks every 5 min of a 60-min-wide scale, scaled by capacity */
-    .bar { position:relative; height:10px; margin-top:8px; background:#e9dfca; border-radius:5px; overflow:hidden; }
-    .bar > i { position:absolute; inset:0; background:var(--tint); transform-origin:left; transition:transform .25s; }
-    .bar.over > i { background:var(--over); }
-    .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 calc(var(--tick) - 1px), rgba(255,253,248,.7) calc(var(--tick) - 1px) var(--tick)); }
-
-    ul.tracks { list-style:none; min-height:56px; padding:6px 8px 10px; }
-    ul.tracks.drop { background:#fbf6ea; box-shadow:inset 0 0 0 2px var(--rust); }
-    li.track { display:flex; gap:10px; align-items:center; padding:6px 4px; border-radius:6px; cursor:grab; position:relative; }
-    li.track:hover { background:#f6f1e2; }
-    li.track.dragging { opacity:.35; }
-    li.track .num { width:1.2em; text-align:right; font-family:'Courier Prime',monospace; font-size:.75rem; color:var(--ink-soft); }
-    li.track .acts { display:flex; gap:2px; }
-    @media (hover:hover) {
-      li.track .acts { position:absolute; right:4px; top:50%; transform:translateY(-50%); padding:3px; border-radius:6px; background:#f6f1e2; box-shadow:0 0 0 1px var(--rule); opacity:0; pointer-events:none; transition:opacity .12s; }
-      li.track:hover .acts, li.track:focus-within .acts { opacity:1; pointer-events:auto; }
-    }
-    li.track .acts button { padding:1px 7px; font-size:.78rem; border-color:var(--rule); background:var(--paper); }
-    li.track .acts button:hover { background:var(--ink); }
-    .empty { color:var(--ink-soft); font-size:.85rem; padding:10px 6px; font-style:italic; }
-    .note { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); margin-top:8px; }
-    .note.err { color:var(--over); }
+    body { font-family:'Geist',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; }
     .hidden { display:none !important; }
-  </style>
+
+    /* top bar */
+    .bar-top { display:flex; align-items:center; justify-content:space-between; padding:14px 32px; border-bottom:1px solid var(--line); }
+    .logo { font-weight:600; font-size:1.5rem; letter-spacing:-.05em; text-decoration:none; }
+    .bar-top .home { color:var(--mute); font-size:.85rem; text-decoration:none; }
+    .bar-top .home:hover { color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:0 32px 90px; }
+    @media (max-width:700px) { .bar-top { padding:12px 18px; } .wrap { padding:0 18px 70px; } }
+
+    /* hero */
+    .hero { padding:44px 0 28px; }
+    .hero h1 { font-weight:400; font-size:clamp(1.9rem, 4.6vw, 3rem); letter-spacing:-.03em; line-height:1.2; max-width:20ch; }
+    .box { display:inline-block; background:var(--text); color:var(--bg); padding:0 .22em; border-radius:4px; font-variant-numeric:tabular-nums; }
+    .box.over { background:var(--accent); color:#fff; }
+    .hero p { margin-top:14px; color:var(--mute); max-width:46ch; }
+
+    /* buttons, inputs */
+    input, select, button { font:inherit; font-size:.9rem; }
+    input, select { padding:9px 12px; border:1px solid var(--line); border-radius:6px; background:var(--raise); color:var(--text); }
+    input::placeholder { color:var(--faint); }
+    input:focus, select:focus { outline:none; border-color:#52525b; }
+    input[type=number] { width:4.6rem; }
+    input.grow, select.grow { flex:1; min-width:180px; }
+    button { padding:8px 18px; border:1px solid #3f3f46; border-radius:100px; background:transparent; color:#d4d4d8; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
+    button:hover { border-color:var(--text); color:var(--text); }
+    button:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
+    button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:500; }
+    button.primary:hover { background:var(--accent-hi); border-color:var(--accent-hi); }
+    button.on { background:var(--text); border-color:var(--text); color:var(--bg); }
+    button:disabled { opacity:.45; cursor:default; }
+    label { font-size:.8rem; color:var(--mute); }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .mono { font-variant-numeric:tabular-nums; }
+
+    /* cards */
+    .panel { background:radial-gradient(120% 140% at 85% 0%, #1d1d21 0%, #0c0c0d 60%); border:1px solid var(--line); border-radius:6px; padding:18px 20px; margin-bottom:16px; }
+    .section-title { font-weight:500; font-size:1.05rem; margin-bottom:12px; display:flex; align-items:baseline; gap:10px; }
+    .section-title small { color:var(--mute); font-weight:400; font-size:.8rem; }
+
+    /* source tabs, quiet like Wax's sub-nav */
+    .tabs { display:flex; gap:26px; border-bottom:1px solid var(--line); margin:-6px 0 16px; }
+    .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:6px 0 10px; color:var(--mute); }
+    .tabs button:hover { color:var(--text); }
+    .tabs button.on { background:none; color:var(--text); border-bottom-color:var(--accent); }
+
+    .results { list-style:none; margin-top:12px; }
+    .results li { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+    .results li:last-child { border-bottom:none; }
+    .results button { padding:5px 14px; font-size:.82rem; }
+
+    /* covers and text */
+    .art { width:48px; height:48px; flex:none; border-radius:3px; background:#1d1d21 center/cover; display:grid; place-items:center; color:var(--faint); font-size:1.1rem; }
+    .t { flex:1; min-width:0; }
+    .t b { display:block; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.92rem; }
+    .t span { display:block; color:var(--mute); font-size:.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .d { color:var(--mute); font-size:.82rem; font-variant-numeric:tabular-nums; }
+
+    /* pool: a shelf of covers */
+    ul#pool { list-style:none; display:flex; gap:14px; overflow-x:auto; padding:2px 2px 12px; min-height:120px; scrollbar-width:thin; scrollbar-color:#3f3f46 transparent; }
+    ul#pool.drop { background:rgba(224,72,69,.06); box-shadow:inset 0 0 0 1px var(--accent); border-radius:6px; }
+    li.track.tile { flex:none; width:150px; flex-direction:column; align-items:stretch; gap:0; padding:0; position:relative; cursor:grab; }
+    li.track.tile .art { width:150px; height:150px; border-radius:3px; }
+    li.track.tile .t { margin-top:8px; }
+    li.track.tile .d { margin-top:1px; }
+    li.track.tile .acts { position:absolute; left:6px; right:6px; top:6px; display:flex; justify-content:space-between; opacity:0; transition:opacity .12s; }
+    li.track.tile:hover .acts, li.track.tile:focus-within .acts { opacity:1; }
+    @media (hover:none) { li.track.tile .acts { opacity:1; } }
+    li.track.tile .acts button { padding:3px 10px; font-size:.75rem; background:rgba(12,12,13,.82); backdrop-filter:blur(4px); }
+
+    /* sides */
+    .sides { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    @media (max-width:760px) { .sides { grid-template-columns:1fr; } }
+    .side { background:radial-gradient(120% 140% at 85% 0%, #1d1d21 0%, #0c0c0d 60%); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+    .label { padding:18px 20px 14px; border-bottom:1px solid var(--line); }
+    .label .head { display:flex; align-items:baseline; gap:10px; }
+    .label .letter { font-weight:600; font-size:1.6rem; letter-spacing:-.04em; }
+    .label .what { color:var(--mute); font-size:.82rem; }
+    .label .nums { margin-left:auto; text-align:right; color:var(--mute); font-size:.82rem; font-variant-numeric:tabular-nums; }
+    .label .nums .over { color:var(--accent-hi); font-weight:500; }
+    .bar { position:relative; height:4px; margin-top:12px; background:#26262a; border-radius:2px; overflow:hidden; }
+    .bar > i { position:absolute; inset:0; background:var(--text); transform-origin:left; transition:transform .25s; }
+    .bar.over > i { background:var(--accent); }
+    .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 calc(var(--tick) - 1px), rgba(12,12,13,.85) calc(var(--tick) - 1px) var(--tick)); }
+
+    ul.tracks { list-style:none; min-height:64px; padding:8px 10px 12px; }
+    ul.tracks.drop { box-shadow:inset 0 0 0 1px var(--accent); background:rgba(224,72,45,.05); }
+    li.track { display:flex; gap:12px; align-items:center; padding:6px 8px; border-radius:6px; cursor:grab; position:relative; }
+    li.track:hover { background:#151517; }
+    li.track.dragging { opacity:.35; }
+    li.track .num { width:1.3em; text-align:right; color:var(--faint); font-size:.78rem; font-variant-numeric:tabular-nums; }
+    li.track .acts { display:flex; gap:4px; }
+    @media (hover:hover) {
+      li.track:not(.tile) .acts { position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:4px; border-radius:100px; background:#19191b; box-shadow:0 0 0 1px var(--line); opacity:0; pointer-events:none; transition:opacity .12s; }
+      li.track:not(.tile):hover .acts, li.track:not(.tile):focus-within .acts { opacity:1; pointer-events:auto; }
+    }
+    li.track:not(.tile) .acts button { padding:2px 10px; font-size:.78rem; border-color:transparent; }
+    li.track:not(.tile) .acts button:hover { background:var(--text); color:var(--bg); }
+    .empty { list-style:none; color:var(--faint); font-size:.88rem; padding:14px 8px; }
+    ul#pool .empty { align-self:center; }
+
+    .note { color:var(--mute); font-size:.82rem; margin-top:10px; }
+    .note.err { color:var(--accent-hi); }
+    .note a { color:var(--text); }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+</style>
 </head>
 <body>
+<header class="bar-top">
+  <a class="logo" href="/mixtape">mixtape</a>
+  <a class="home" href="/">lucadigrigoli.com</a>
+</header>
 <div class="wrap">
-  <div class="top">
-    <h1>Mixtape</h1>
-    <a href="/">lucadigrigoli.com</a>
-  </div>
-  <p class="lede">Pick a playlist, split it across both sides of a cassette, and see how much tape is left.</p>
+  <section class="hero">
+    <h1 id="hero">Fit your songs to the tape.</h1>
+    <p>Import a playlist or search for songs, then drag them onto Side A and Side B.</p>
+  </section>
 
   <div id="loggedOut" class="panel hidden">
     <button class="primary" id="loginBtn">Log in with Spotify</button>
@@ -131,13 +167,13 @@
     </div>
 
     <div class="panel">
-      <div class="row">
+      <div class="controls">
         <label>tape</label>
         <button data-tape="60">60</button>
         <button data-tape="90">90</button>
         <button data-tape="custom" id="customBtn">custom</button>
         <input id="customMin" type="number" min="1" max="240" placeholder="min" class="hidden">
-        <label style="margin-left:12px">gap between tracks</label>
+        <label style="margin-left:14px">gap between tracks</label>
         <input id="gapSec" type="number" min="0" max="60" value="2"><label>sec</label>
         <span style="flex:1"></span>
         <span class="mono" id="totalLine"></span>
@@ -145,8 +181,8 @@
     </div>
 
     <div class="pool panel" id="poolBox">
-      <h2>Pool <span class="mono" style="font-size:.8rem;color:var(--ink-soft);font-weight:400" id="poolCount"></span></h2>
-      <ul class="tracks" data-list="pool" id="pool" style="padding:0"></ul>
+      <div class="section-title">Songs <small id="poolCount"></small></div>
+      <ul class="tracks" data-list="pool" id="pool"></ul>
     </div>
 
     <div class="sides">
@@ -200,7 +236,12 @@
 
   const artHtml = (t) => `<div class="art"${t.art ? ` style="background-image:url('${esc(t.art)}')"` : ''}>${t.art ? '' : '♪'}</div>`;
 
-  function trackHtml(t, n) {
+  function trackHtml(t, n, tile) {
+    if (tile) return `<li class="track tile" draggable="true" data-row="${esc(t.rowId)}">
+      ${artHtml(t)}
+      <div class="acts"><button data-act="a" title="to side A">→ A</button><button data-act="b" title="to side B">→ B</button></div>
+      <div class="t"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div>
+      <div class="d">${formatDuration(t.durationMs)}</div></li>`;
     return `<li class="track" draggable="true" data-row="${esc(t.rowId)}">
       ${n ? `<span class="num">${n}</span>` : ''}${artHtml(t)}
       <div class="t"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div>
@@ -216,21 +257,26 @@
     const right = s.overMs > 0 ? `<span class="over">over by ${formatDuration(s.overMs)}</span>` : `${formatDuration(s.leftMs)} left`;
     // one tick per 5 minutes of tape on this side
     const tick = Math.max(2, (5 * 60000 / s.capacityMs) * 100);
-    return `<div class="head"><span class="letter">${letter}</span><span class="what">${tracks.length} song${tracks.length === 1 ? '' : 's'}</span>
+    return `<div class="head"><span class="letter">Side ${letter}</span><span class="what">${tracks.length} song${tracks.length === 1 ? '' : 's'}</span>
         <span class="nums">${formatDuration(s.usedMs)} / ${formatDuration(s.capacityMs)}<br>${right}</span></div>
       <div class="bar ${s.overMs > 0 ? 'over' : ''}" style="--tick:${tick}%"><i style="transform:scaleX(${Math.min(1, s.pct)})"></i></div>`;
   }
 
   function render() {
     const { pool, a, b } = state.lists;
-    $('pool').innerHTML = pool.length ? pool.map((t) => trackHtml(t)).join('') : '<li class="empty">Nothing in the pool. Import a playlist or search for songs.</li>';
+    $('pool').innerHTML = pool.length ? pool.map((t) => trackHtml(t, 0, true)).join('') : '<li class="empty">Nothing here yet. Import a playlist or search for songs.</li>';
     $('listA').innerHTML = a.length ? a.map((t, i) => trackHtml(t, i + 1)).join('') : '<li class="empty">Drag songs here.</li>';
     $('listB').innerHTML = b.length ? b.map((t, i) => trackHtml(t, i + 1)).join('') : '<li class="empty">Drag songs here.</li>';
-    $('poolCount').textContent = pool.length ? `· ${pool.length} songs` : '';
+    $('poolCount').textContent = pool.length ? `${pool.length} unplaced` : '';
     $('labelA').innerHTML = labelHtml('A', a);
     $('labelB').innerHTML = labelHtml('B', b);
     const used = sideStatus(a, state.tapeMinutes, state.gapSec).usedMs + sideStatus(b, state.tapeMinutes, state.gapSec).usedMs;
     $('totalLine').textContent = `total ${formatDuration(used)} of ${state.tapeMinutes}:00`;
+    const leftTotal = state.tapeMinutes * 60000 - used;
+    const nothing = !pool.length && !a.length && !b.length;
+    $('hero').innerHTML = nothing ? 'Fit your songs to the tape.'
+      : leftTotal >= 0 ? `Your tape has <span class="box">${formatDuration(leftTotal)}</span> left.`
+      : `Your tape is <span class="box over">${formatDuration(leftTotal)}</span> over.`;
     document.querySelectorAll('[data-tape]').forEach((btn) => {
       const v = btn.dataset.tape;
       btn.classList.toggle('on', v === 'custom' ? ![60, 90].includes(state.tapeMinutes) : Number(v) === state.tapeMinutes);
@@ -333,7 +379,8 @@
     if (overLi) {
       index = state.lists[toList].findIndex((t) => t.rowId === overLi.dataset.row);
       const r = overLi.getBoundingClientRect();
-      if (e.clientY > r.top + r.height / 2) index += 1;
+      const after = toList === 'pool' ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+      if (after) index += 1;
       if (from.list === toList && from.index < index) index -= 1;
     } else if (from.list === toList) index -= 1;
     move(from, { list: toList, index });
