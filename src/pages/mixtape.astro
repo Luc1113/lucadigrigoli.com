@@ -134,7 +134,7 @@
 </header>
 <div class="wrap">
   <section class="hero">
-    <h1 id="hero">Fit your songs to the tape.</h1>
+    <h1 id="hero">luca gordon cassette maker</h1>
     <p>Import a playlist or search for songs, then drag them onto Side A and Side B.</p>
   </section>
 
@@ -274,7 +274,7 @@
     $('totalLine').textContent = `total ${formatDuration(used)} of ${state.tapeMinutes}:00`;
     const leftTotal = state.tapeMinutes * 60000 - used;
     const nothing = !pool.length && !a.length && !b.length;
-    $('hero').innerHTML = nothing ? 'Fit your songs to the tape.'
+    $('hero').innerHTML = nothing ? 'luca gordon cassette maker'
       : leftTotal >= 0 ? `Your tape has <span class="box">${formatDuration(leftTotal)}</span> left.`
       : `Your tape is <span class="box over">${formatDuration(leftTotal)}</span> over.`;
     document.querySelectorAll('[data-tape]').forEach((btn) => {
