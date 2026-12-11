@@ -38,27 +38,57 @@
     button.primary:hover { background:var(--ink); border-color:var(--ink); }
     button.on { background:var(--ink); color:var(--paper); }
     button:disabled { opacity:.45; cursor:default; }
-    .sides { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+    .tabs { display:flex; gap:22px; border-bottom:1px solid var(--rule); margin:-4px 0 12px; }
+    .tabs button { border:none; border-bottom:2px solid transparent; border-radius:0; background:none; padding:4px 0 8px; font-size:.9rem; color:var(--ink-soft); }
+    .tabs button:hover { background:none; color:var(--rust); }
+    .tabs button.on { background:none; color:var(--ink); border-bottom-color:var(--rust); }
+
+    .results { list-style:none; margin-top:10px; }
+    .results li { display:flex; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid var(--rule); }
+    .results li:last-child { border-bottom:none; }
+
+    .art { width:44px; height:44px; flex:none; border-radius:3px; background:var(--rule) center/cover; box-shadow:0 1px 2px rgba(43,36,29,.25); display:grid; place-items:center; color:var(--ink-soft); font-size:1.1rem; }
+    .t { flex:1; min-width:0; }
+    .t b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.92rem; }
+    .t span { display:block; color:var(--ink-soft); font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .d { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+
+    .pool h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:1.15rem; margin-bottom:8px; }
+
+    .sides { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:16px; }
     @media (max-width:700px) { .sides { grid-template-columns:1fr; } }
-    .list h2 { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:1.15rem; }
-    .meter { margin:6px 0 10px; }
-    .meter .nums { display:flex; justify-content:space-between; font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
-    .meter .nums .over { color:var(--over); font-weight:700; }
-    .bar { height:8px; background:var(--rule); border-radius:4px; overflow:hidden; margin-top:3px; }
-    .bar > i { display:block; height:100%; background:var(--rust); }
+    .side { background:var(--paper); border:1px solid var(--rule); border-radius:10px; overflow:hidden; box-shadow:0 2px 0 var(--rule), 0 8px 18px -12px rgba(43,36,29,.35); }
+    /* the paper label of a cassette */
+    .label { padding:12px 16px 10px; background:
+        linear-gradient(var(--tint) 0 7px, transparent 7px),
+        repeating-linear-gradient(transparent 0 25px, var(--rule) 25px 26px), #fbf7ea; border-bottom:1px solid var(--rule); }
+    .side.a { --tint:var(--rust); } .side.b { --tint:var(--olive); }
+    .label .head { display:flex; align-items:baseline; gap:10px; margin-top:6px; }
+    .label .letter { font-family:'Fraunces',Georgia,serif; font-weight:700; font-size:2rem; line-height:1; color:var(--tint); }
+    .label .what { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    .label .nums { margin-left:auto; text-align:right; font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    .label .nums .over { color:var(--over); font-weight:700; }
+    /* tape counter: ticks every 5 min of a 60-min-wide scale, scaled by capacity */
+    .bar { position:relative; height:10px; margin-top:8px; background:#e9dfca; border-radius:5px; overflow:hidden; }
+    .bar > i { position:absolute; inset:0 auto 0 0; background:var(--tint); transition:width .25s; }
     .bar.over > i { background:var(--over); }
-    ul.tracks { list-style:none; min-height:44px; border:1px dashed var(--rule); border-radius:4px; padding:4px; }
-    ul.tracks.drop { border-color:var(--rust); background:#fbf6ea; }
-    li.track { display:flex; gap:8px; align-items:center; padding:5px 6px; border-bottom:1px solid var(--rule); background:var(--paper); cursor:grab; }
-    li.track:last-child { border-bottom:none; }
-    li.track.dragging { opacity:.4; }
-    li.track .t { flex:1; min-width:0; }
-    li.track .t b { display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.92rem; }
-    li.track .t span { display:block; color:var(--ink-soft); font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    li.track .d { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); }
+    .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 calc(var(--tick) - 1px), rgba(255,253,248,.7) calc(var(--tick) - 1px) var(--tick)); }
+
+    ul.tracks { list-style:none; min-height:56px; padding:6px 8px 10px; }
+    ul.tracks.drop { background:#fbf6ea; box-shadow:inset 0 0 0 2px var(--rust); }
+    li.track { display:flex; gap:10px; align-items:center; padding:6px 4px; border-radius:6px; cursor:grab; position:relative; }
+    li.track:hover { background:#f6f1e2; }
+    li.track.dragging { opacity:.35; }
+    li.track .num { width:1.2em; text-align:right; font-family:'Courier Prime',monospace; font-size:.75rem; color:var(--ink-soft); }
     li.track .acts { display:flex; gap:2px; }
-    li.track .acts button { padding:1px 6px; font-size:.75rem; border-color:var(--rule); }
-    .empty { color:var(--ink-soft); font-size:.85rem; padding:8px; }
+    @media (hover:hover) {
+      li.track .acts { position:absolute; right:4px; top:50%; transform:translateY(-50%); padding:3px; border-radius:6px; background:#f6f1e2; box-shadow:0 0 0 1px var(--rule); opacity:0; pointer-events:none; transition:opacity .12s; }
+      li.track:hover .acts, li.track:focus-within .acts { opacity:1; pointer-events:auto; }
+    }
+    li.track .acts button { padding:1px 7px; font-size:.78rem; border-color:var(--rule); background:var(--paper); }
+    li.track .acts button:hover { background:var(--ink); }
+    .empty { color:var(--ink-soft); font-size:.85rem; padding:10px 6px; font-style:italic; }
     .note { font-family:'Courier Prime',monospace; font-size:.8rem; color:var(--ink-soft); margin-top:8px; }
     .note.err { color:var(--over); }
     .hidden { display:none !important; }
@@ -79,12 +109,25 @@
 
   <div id="app" class="hidden">
     <div class="panel">
-      <div class="row">
-        <select id="plSelect" class="grow"><option value="">loading playlists…</option></select>
-        <input id="plPaste" class="grow" placeholder="or paste a playlist link">
-        <button class="primary" id="loadBtn">Load</button>
+      <div class="tabs">
+        <button id="tabImport" class="on">Import a playlist</button>
+        <button id="tabBuild">Build it here</button>
       </div>
-      <p class="note" id="loadMsg"></p>
+      <div id="paneImport">
+        <div class="row">
+          <select id="plSelect" class="grow"><option value="">loading playlists…</option></select>
+          <input id="plPaste" class="grow" placeholder="or paste a playlist link">
+          <button class="primary" id="loadBtn">Load</button>
+        </div>
+        <p class="note" id="loadMsg"></p>
+      </div>
+      <div id="paneBuild" class="hidden">
+        <div class="row">
+          <input id="searchBox" class="grow" placeholder="search any song or artist" autocomplete="off">
+        </div>
+        <ul class="results" id="results"></ul>
+        <p class="note" id="searchMsg"></p>
+      </div>
     </div>
 
     <div class="panel">
@@ -101,20 +144,18 @@
       </div>
     </div>
 
-    <div class="list panel" id="poolBox">
-      <h2>Pool <span class="mono" style="font-size:.8rem;color:var(--ink-soft)" id="poolCount"></span></h2>
-      <ul class="tracks" data-list="pool" id="pool"></ul>
+    <div class="pool panel" id="poolBox">
+      <h2>Pool <span class="mono" style="font-size:.8rem;color:var(--ink-soft);font-weight:400" id="poolCount"></span></h2>
+      <ul class="tracks" data-list="pool" id="pool" style="padding:0"></ul>
     </div>
 
     <div class="sides">
-      <div class="list panel">
-        <h2>Side A</h2>
-        <div class="meter" id="meterA"></div>
+      <div class="side a">
+        <div class="label" id="labelA"></div>
         <ul class="tracks" data-list="a" id="listA"></ul>
       </div>
-      <div class="list panel">
-        <h2>Side B</h2>
-        <div class="meter" id="meterB"></div>
+      <div class="side b">
+        <div class="label" id="labelB"></div>
         <ul class="tracks" data-list="b" id="listB"></ul>
       </div>
     </div>
@@ -134,7 +175,7 @@
 
 <script is:inline type="module">
   import { handleRedirect, login, getToken, logout } from '/js/spotify-auth.js';
-  import { MIXTAPE_SCOPES, listMyPlaylists, loadPlaylist, parsePlaylistRef, createPlaylists } from '/js/spotify-api.js';
+  import { MIXTAPE_SCOPES, listMyPlaylists, loadPlaylist, parsePlaylistRef, createPlaylists, searchTracks } from '/js/spotify-api.js';
   import { sideStatus, parseTapeMinutes, formatDuration, moveItem } from '/js/mixtape-math.js';
 
   const $ = (id) => document.getElementById(id);
@@ -157,31 +198,37 @@
   };
   const move = (from, to) => { state.lists = moveItem(state.lists, from, to); save(); render(); };
 
-  function trackHtml(t) {
+  const artHtml = (t) => `<div class="art"${t.art ? ` style="background-image:url('${esc(t.art)}')"` : ''}>${t.art ? '' : '♪'}</div>`;
+
+  function trackHtml(t, n) {
     return `<li class="track" draggable="true" data-row="${esc(t.rowId)}">
+      ${n ? `<span class="num">${n}</span>` : ''}${artHtml(t)}
       <div class="t"><b>${esc(t.name)}</b><span>${esc(t.artist)}</span></div>
       <div class="d">${formatDuration(t.durationMs)}</div>
       <div class="acts">
-        <button data-act="up" title="up">↑</button><button data-act="down" title="down">↓</button>
-        <button data-act="pool" title="to pool">P</button><button data-act="a" title="to side A">A</button><button data-act="b" title="to side B">B</button>
+        <button data-act="up" title="move up">↑</button><button data-act="down" title="move down">↓</button>
+        <button data-act="pool" title="back to pool">pool</button><button data-act="a" title="to side A">→A</button><button data-act="b" title="to side B">→B</button>
       </div></li>`;
   }
 
-  function meterHtml(tracks) {
+  function labelHtml(letter, tracks) {
     const s = sideStatus(tracks, state.tapeMinutes, state.gapSec);
     const right = s.overMs > 0 ? `<span class="over">over by ${formatDuration(s.overMs)}</span>` : `${formatDuration(s.leftMs)} left`;
-    return `<div class="nums"><span>${formatDuration(s.usedMs)} / ${formatDuration(s.capacityMs)}</span><span>${right}</span></div>
-      <div class="bar ${s.overMs > 0 ? 'over' : ''}"><i style="width:${Math.min(100, s.pct * 100)}%"></i></div>`;
+    // one tick per 5 minutes of tape on this side
+    const tick = Math.max(2, (5 * 60000 / s.capacityMs) * 100);
+    return `<div class="head"><span class="letter">${letter}</span><span class="what">${tracks.length} song${tracks.length === 1 ? '' : 's'}</span>
+        <span class="nums">${formatDuration(s.usedMs)} / ${formatDuration(s.capacityMs)}<br>${right}</span></div>
+      <div class="bar ${s.overMs > 0 ? 'over' : ''}" style="--tick:${tick}%"><i style="width:${Math.min(100, s.pct * 100)}%"></i></div>`;
   }
 
   function render() {
     const { pool, a, b } = state.lists;
-    $('pool').innerHTML = pool.length ? pool.map(trackHtml).join('') : '<li class="empty">Nothing here. Load a playlist.</li>';
-    $('listA').innerHTML = a.length ? a.map(trackHtml).join('') : '<li class="empty">Drag songs here.</li>';
-    $('listB').innerHTML = b.length ? b.map(trackHtml).join('') : '<li class="empty">Drag songs here.</li>';
+    $('pool').innerHTML = pool.length ? pool.map((t) => trackHtml(t)).join('') : '<li class="empty">Nothing in the pool. Import a playlist or search for songs.</li>';
+    $('listA').innerHTML = a.length ? a.map((t, i) => trackHtml(t, i + 1)).join('') : '<li class="empty">Drag songs here.</li>';
+    $('listB').innerHTML = b.length ? b.map((t, i) => trackHtml(t, i + 1)).join('') : '<li class="empty">Drag songs here.</li>';
     $('poolCount').textContent = pool.length ? `· ${pool.length} songs` : '';
-    $('meterA').innerHTML = meterHtml(a);
-    $('meterB').innerHTML = meterHtml(b);
+    $('labelA').innerHTML = labelHtml('A', a);
+    $('labelB').innerHTML = labelHtml('B', b);
     const used = sideStatus(a, state.tapeMinutes, state.gapSec).usedMs + sideStatus(b, state.tapeMinutes, state.gapSec).usedMs;
     $('totalLine').textContent = `total ${formatDuration(used)} of ${state.tapeMinutes}:00`;
     document.querySelectorAll('[data-tape]').forEach((btn) => {
@@ -192,6 +239,51 @@
     $('customMin').classList.toggle('hidden', [60, 90].includes(state.tapeMinutes) && !customOpen);
     if ($('title') !== document.activeElement) $('title').value = state.title;
   }
+
+  // ---- import / build tabs ----
+  function setMode(mode) {
+    $('tabImport').classList.toggle('on', mode === 'import');
+    $('tabBuild').classList.toggle('on', mode === 'build');
+    $('paneImport').classList.toggle('hidden', mode !== 'import');
+    $('paneBuild').classList.toggle('hidden', mode !== 'build');
+    if (mode === 'build') $('searchBox').focus();
+  }
+  $('tabImport').addEventListener('click', () => setMode('import'));
+  $('tabBuild').addEventListener('click', () => setMode('build'));
+
+  let found = [], searchTimer = null, searchSeq = 0;
+  function renderResults() {
+    $('results').innerHTML = found.map((t, i) => `<li>${artHtml(t)}
+      <div class="t"><b>${esc(t.name)}</b><span>${esc(t.artist)}${t.album ? ' · ' + esc(t.album) : ''}</span></div>
+      <div class="d">${formatDuration(t.durationMs)}</div>
+      <button data-add="a" data-i="${i}">+ A</button><button data-add="b" data-i="${i}">+ B</button></li>`).join('');
+  }
+  $('searchBox').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    const q = $('searchBox').value;
+    if (!q.trim()) { found = []; renderResults(); $('searchMsg').textContent = ''; return; }
+    searchTimer = setTimeout(async () => {
+      const seq = ++searchSeq, msg = $('searchMsg');
+      msg.className = 'note'; msg.textContent = 'searching…';
+      try {
+        const r = await searchTracks(q);
+        if (seq !== searchSeq) return;   // a newer search superseded this one
+        found = r; renderResults();
+        msg.textContent = r.length ? '' : 'No songs found.';
+      } catch (e) { if (seq === searchSeq) handleErr(e, msg); }
+    }, 350);
+  });
+  $('results').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add]');
+    if (!btn) return;
+    const base = found[Number(btn.dataset.i)];
+    if (!base) return;
+    // fresh row id so the same song can be added more than once
+    const row = { ...base, rowId: `${base.rowId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` };
+    state.lists[btn.dataset.add].push(row);
+    if (!state.title.trim()) state.title = 'Mixtape';
+    save(); render();
+  });
 
   let customOpen = false;
 

@@ -16,20 +16,32 @@ export function parsePlaylistRef(input) {
   return m ? m[1] : null;
 }
 
+let rowSeq = 0;
+
+// Turns one Spotify track object into our row shape, or null if unusable.
+export function normalizeTrack(tr) {
+  if (!tr || tr.is_local || tr.type !== 'track' || !tr.duration_ms) return null;
+  const imgs = tr.album?.images || [];
+  // images are listed largest first; the second one (~300px) is plenty for a thumbnail
+  const art = (imgs[1] || imgs[0] || {}).url || null;
+  return {
+    rowId: `r${++rowSeq}-${tr.uri}`,
+    uri: tr.uri,
+    name: tr.name,
+    artist: (tr.artists || []).map((a) => a.name).join(', '),
+    album: tr.album?.name || '',
+    art,
+    durationMs: tr.duration_ms,
+  };
+}
+
 export function normalizeItems(items) {
   const tracks = [];
   let skipped = 0;
-  items.forEach((entry, i) => {
-    const tr = entry?.track ?? entry?.item;
-    if (!tr || tr.is_local || tr.type !== 'track' || !tr.duration_ms) { skipped++; return; }
-    tracks.push({
-      rowId: `r${i}-${tr.uri}`,
-      uri: tr.uri,
-      name: tr.name,
-      artist: (tr.artists || []).map((a) => a.name).join(', '),
-      durationMs: tr.duration_ms,
-    });
-  });
+  for (const entry of items) {
+    const t = normalizeTrack(entry?.track ?? entry?.item);
+    if (t) tracks.push(t); else skipped++;
+  }
   return { tracks, skipped };
 }
 
@@ -73,6 +85,13 @@ export async function listMyPlaylists() {
   return items.filter(Boolean).map((p) => ({
     id: p.id, name: p.name, tracks: p.tracks?.total ?? p.items?.total ?? 0,
   }));
+}
+
+export async function searchTracks(query) {
+  const q = query.trim();
+  if (!q) return [];
+  const res = await apiFetch(`/search?type=track&limit=10&q=${encodeURIComponent(q)}`);
+  return (res.tracks?.items || []).map(normalizeTrack).filter(Boolean);
 }
 
 export async function loadPlaylist(id) {

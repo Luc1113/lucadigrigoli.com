@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePlaylistRef, normalizeItems } from '../public/js/spotify-api.js';
+import { parsePlaylistRef, normalizeItems, normalizeTrack } from '../public/js/spotify-api.js';
 
 test('parsePlaylistRef accepts id, url and uri', () => {
   const id = '37i9dQZF1DXcBWIGoYBM5M';
@@ -39,4 +39,20 @@ test('normalizeItems keeps duplicate URIs as separate rows', () => {
 test('normalizeItems also reads the `item` field name', () => {
   const r = normalizeItems([{ item: t() }]);
   assert.equal(r.tracks.length, 1);
+});
+
+test('normalizeTrack picks album art and album name', () => {
+  const r = normalizeTrack(t({ album: { name: 'LP', images: [{ url: 'big' }, { url: 'mid' }, { url: 'small' }] } }));
+  assert.equal(r.art, 'mid');
+  assert.equal(r.album, 'LP');
+});
+
+test('normalizeTrack tolerates missing album and rejects unusable tracks', () => {
+  assert.equal(normalizeTrack(t()).art, null);
+  assert.equal(normalizeTrack(null), null);
+  assert.equal(normalizeTrack(t({ is_local: true })), null);
+});
+
+test('normalizeTrack row ids are unique for the same track', () => {
+  assert.notEqual(normalizeTrack(t()).rowId, normalizeTrack(t()).rowId);
 });
