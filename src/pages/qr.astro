@@ -18,7 +18,7 @@
         h1 { font-size: 1.2rem; margin-bottom: 16px; }
         label { display: block; font-size: 0.85rem; margin: 4px 0; }
         select { width: 100%; padding: 8px; font-size: 1rem; margin-bottom: 10px; }
-        input:not([type=file]):not([type=checkbox]):not([type=color]) {
+        input:not([type=file]):not([type=checkbox]):not([type=color]):not(.hex) {
             width: 100%;
             padding: 8px;
             font-size: 1rem;
@@ -46,6 +46,7 @@
         #fileName { font-size: 0.85rem; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .colors { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 12px; }
         .colors label { margin: 0; display: flex; align-items: center; gap: 8px; }
+        input.hex { width: 84px; padding: 6px 8px; margin: 0; font-family: monospace; font-size: 0.9rem; box-sizing: border-box; }
         input[type=color] { width: 40px; height: 30px; padding: 0; margin: 0; border: 1px solid #ccc; cursor: pointer; flex: none; }
         input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none; }
         #result { margin-top: 20px; }
@@ -70,9 +71,9 @@
             <span id="fileName">no file chosen</span>
         </div>
         <div class="colors">
-            <label>foreground <input type="color" id="fgColor" value="#000000"></label>
-            <label>background <input type="color" id="bgColor" value="#ffffff"></label>
-            <label><input type="checkbox" id="outlineOn"> outline <input type="color" id="outlineColor" value="#ff0000"></label>
+            <label>foreground <input type="color" id="fgColor" value="#000000"><input type="text" class="hex" id="fgHex" value="#000000" maxlength="7" spellcheck="false"></label>
+            <label>background <input type="color" id="bgColor" value="#ffffff"><input type="text" class="hex" id="bgHex" value="#ffffff" maxlength="7" spellcheck="false"></label>
+            <label><input type="checkbox" id="outlineOn"> outline <input type="color" id="outlineColor" value="#ff0000"><input type="text" class="hex" id="outlineHex" value="#ff0000" maxlength="7" spellcheck="false"></label>
         </div>
         <label for="edgePadding">edge padding (QR modules)</label>
         <input type="number" id="edgePadding" min="0" max="16" step="1" value="4" required>
@@ -87,6 +88,17 @@
         var select = document.getElementById('logoSelect');
         var file = document.getElementById('logoFile');
         var result = document.getElementById('result');
+        ['fg', 'bg', 'outline'].forEach(function (k) {
+            var c = document.getElementById(k + 'Color'), h = document.getElementById(k + 'Hex');
+            c.addEventListener('input', function () { h.value = c.value; });
+            h.addEventListener('input', function () {
+                var v = h.value.trim();
+                if (v[0] !== '#') v = '#' + v;
+                if (/^#[0-9a-f]{6}$/i.test(v)) c.value = v.toLowerCase();
+                else if (/^#[0-9a-f]{3}$/i.test(v)) c.value = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+            });
+            h.addEventListener('blur', function () { h.value = c.value; });
+        });
         var fgInput = document.getElementById('fgColor');
         var bgInput = document.getElementById('bgColor');
         var paddingInput = document.getElementById('edgePadding');
