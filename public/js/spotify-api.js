@@ -2,9 +2,10 @@
 // Endpoint paths below are UNVERIFIED against the live Personal-tier API (plan Task 1, Step 2).
 // If a call 404s, adjust ITEMS_PATH / CREATE_PATH here and nowhere else.
 import { getToken } from './spotify-auth.js';
+import { ALL_SCOPES } from './spotify-config.js';
 
 const API = 'https://api.spotify.com/v1';
-export const MIXTAPE_SCOPES = 'playlist-read-private playlist-modify-private playlist-modify-public';
+export const MIXTAPE_SCOPES = ALL_SCOPES; // superset, so one login serves the analyzer too
 const ITEMS_PATH = (id) => `/playlists/${id}/items`;
 const CREATE_PATH = '/me/playlists';
 

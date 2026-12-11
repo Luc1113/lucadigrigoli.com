@@ -97,6 +97,10 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://lucadigrigoli.com/mixtape</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://lucadigrigoli.com/semaphore.html</loc>
     <priority>0.6</priority>
   </url>
