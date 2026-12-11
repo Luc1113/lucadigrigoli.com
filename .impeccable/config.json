@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-10-13T16:43:52.910Z",
         "reason": "user requested: Wax card album feed mirrors trywax.app homepage marquee; it pauses via the pause button and is static under reduced motion"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-12-11T17:51:21.756Z",
+        "reason": "Matches the site's existing heading typeface (src/pages/index.astro); the request was to keep the lucadigrigoli.com style"
       }
     ]
   }

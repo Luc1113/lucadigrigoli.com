@@ -71,7 +71,7 @@
     .label .nums .over { color:var(--over); font-weight:700; }
     /* tape counter: ticks every 5 min of a 60-min-wide scale, scaled by capacity */
     .bar { position:relative; height:10px; margin-top:8px; background:#e9dfca; border-radius:5px; overflow:hidden; }
-    .bar > i { position:absolute; inset:0 auto 0 0; background:var(--tint); transition:width .25s; }
+    .bar > i { position:absolute; inset:0; background:var(--tint); transform-origin:left; transition:transform .25s; }
     .bar.over > i { background:var(--over); }
     .bar::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg, transparent 0 calc(var(--tick) - 1px), rgba(255,253,248,.7) calc(var(--tick) - 1px) var(--tick)); }
 
@@ -218,7 +218,7 @@
     const tick = Math.max(2, (5 * 60000 / s.capacityMs) * 100);
     return `<div class="head"><span class="letter">${letter}</span><span class="what">${tracks.length} song${tracks.length === 1 ? '' : 's'}</span>
         <span class="nums">${formatDuration(s.usedMs)} / ${formatDuration(s.capacityMs)}<br>${right}</span></div>
-      <div class="bar ${s.overMs > 0 ? 'over' : ''}" style="--tick:${tick}%"><i style="width:${Math.min(100, s.pct * 100)}%"></i></div>`;
+      <div class="bar ${s.overMs > 0 ? 'over' : ''}" style="--tick:${tick}%"><i style="transform:scaleX(${Math.min(1, s.pct)})"></i></div>`;
   }
 
   function render() {
