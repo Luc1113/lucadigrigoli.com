@@ -262,6 +262,28 @@
       <div class="bar ${s.overMs > 0 ? 'over' : ''}" style="--tick:${tick}%"><i style="transform:scaleX(${Math.min(1, s.pct)})"></i></div>`;
   }
 
+  // hero line: the time counts up/down to its new value
+  let heroShown = null, heroRaf = 0;
+  function paintHero(v) {
+    $('hero').innerHTML = v >= 0 ? `Your tape has <span class="box">${formatDuration(v)}</span> left.`
+      : `Your tape is <span class="box over">${formatDuration(v)}</span> over.`;
+  }
+  function animateHero(target) {
+    cancelAnimationFrame(heroRaf);
+    if (target === null) { heroShown = null; $('hero').innerHTML = 'luca gordon cassette maker'; return; }
+    const from = heroShown === null ? target : heroShown;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (from === target || reduce) { heroShown = target; paintHero(target); return; }
+    const t0 = performance.now(), dur = Math.min(700, 250 + Math.abs(target - from) / 1000 * 4);
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      heroShown = k >= 1 ? target : from + (target - from) * e;
+      paintHero(heroShown);
+      if (k < 1) heroRaf = requestAnimationFrame(step);
+    };
+    heroRaf = requestAnimationFrame(step);
+  }
+
   function render() {
     const { pool, a, b } = state.lists;
     $('pool').innerHTML = pool.length ? pool.map((t) => trackHtml(t, 0, true)).join('') : '<li class="empty">Nothing here yet. Import a playlist or search for songs.</li>';
@@ -274,9 +296,7 @@
     $('totalLine').textContent = `total ${formatDuration(used)} of ${state.tapeMinutes}:00`;
     const leftTotal = state.tapeMinutes * 60000 - used;
     const nothing = !pool.length && !a.length && !b.length;
-    $('hero').innerHTML = nothing ? 'luca gordon cassette maker'
-      : leftTotal >= 0 ? `Your tape has <span class="box">${formatDuration(leftTotal)}</span> left.`
-      : `Your tape is <span class="box over">${formatDuration(leftTotal)}</span> over.`;
+    animateHero(nothing ? null : leftTotal);
     document.querySelectorAll('[data-tape]').forEach((btn) => {
       const v = btn.dataset.tape;
       btn.classList.toggle('on', v === 'custom' ? ![60, 90].includes(state.tapeMinutes) : Number(v) === state.tapeMinutes);
